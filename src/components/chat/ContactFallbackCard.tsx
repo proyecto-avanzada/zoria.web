@@ -1,5 +1,18 @@
 import type { ContactFallbackCardProps } from './types';
 
+const SAFE_EMAIL_PATTERN =
+  /^[^\s@<>(),;:"?#]+@[^\s@<>(),;:"?#]+\.[^\s@<>(),;:"?#]{2,}$/;
+
+function hasControlChars(value: string): boolean {
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    if (code <= 0x1f || code === 0x7f) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function normalizeText(value?: string | null): string | null {
   if (typeof value !== 'string') {
     return null;
@@ -8,14 +21,47 @@ function normalizeText(value?: string | null): string | null {
   return trimmed.length > 0 ? trimmed : null;
 }
 
-function normalizePhoneHref(phone: string): string {
-  const cleaned = phone.replace(/[^\d+]/g, '');
-  return `tel:${cleaned || phone}`;
+function normalizeEmail(value?: string | null): string | null {
+  if (typeof value !== 'string') {
+    return null;
+  }
+  // Rechazar saltos de línea, retornos de carro o espacios internos antes de trim
+  // para bloquear cualquier inyección de cabeceras en `mailto:`.
+  const trimmed = value.trim();
+  if (
+    trimmed.length === 0 ||
+    trimmed.length > 254 ||
+    hasControlChars(value) ||
+    /\s/.test(trimmed) ||
+    !SAFE_EMAIL_PATTERN.test(trimmed)
+  ) {
+    return null;
+  }
+  return trimmed;
+}
+
+function normalizePhone(value?: string | null): {
+  label: string;
+  href: string;
+} | null {
+  const trimmed = normalizeText(value);
+  if (!trimmed || hasControlChars(trimmed)) {
+    return null;
+  }
+  const cleaned = trimmed.replace(/[^\d+]/g, '');
+  const digitsOnly = cleaned.replace(/\D/g, '');
+  if (digitsOnly.length < 3) {
+    return null;
+  }
+  return {
+    label: trimmed,
+    href: `tel:${cleaned}`,
+  };
 }
 
 function normalizeExternalUrl(value?: string | null): string | null {
   const trimmed = normalizeText(value);
-  if (!trimmed) {
+  if (!trimmed || hasControlChars(trimmed)) {
     return null;
   }
   try {
@@ -39,8 +85,8 @@ export function ContactFallbackCard({
     return null;
   }
 
-  const email = normalizeText(contactChannels.email);
-  const phone = normalizeText(contactChannels.phone);
+  const email = normalizeEmail(contactChannels.email);
+  const phone = normalizePhone(contactChannels.phone);
   const whatsappUrl = normalizeExternalUrl(contactChannels.whatsappUrl);
   const supportUrl = normalizeExternalUrl(contactChannels.supportUrl);
 
@@ -109,7 +155,7 @@ export function ContactFallbackCard({
         {phone && (
           <li>
             <a
-              href={normalizePhoneHref(phone)}
+              href={phone.href}
               className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition hover:border-blue-300 hover:text-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
             >
               <svg
@@ -126,7 +172,7 @@ export function ContactFallbackCard({
                   strokeLinejoin="round"
                 />
               </svg>
-              <span className="truncate">{phone}</span>
+              <span className="truncate">{phone.label}</span>
             </a>
           </li>
         )}

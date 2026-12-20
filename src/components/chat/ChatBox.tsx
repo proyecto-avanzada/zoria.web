@@ -35,6 +35,19 @@ function createInitialMessages(welcomeMessage?: string): ChatMessage[] {
   ];
 }
 
+interface FailedRequestState {
+  messageId: string;
+  text: string;
+  request: ChatQueryRequest;
+}
+
+function prefersReducedMotion(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return false;
+  }
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 export function ChatBox({
   onSendMessage,
   onAvatarStateChange,
@@ -60,6 +73,9 @@ export function ChatBox({
   const [isSending, setIsSending] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [requestError, setRequestError] = useState<string | null>(null);
+  const [failedRequest, setFailedRequest] = useState<FailedRequestState | null>(
+    null,
+  );
 
   const isSendingRef = useRef(false);
   const sessionIdRef = useRef<string>(sessionId ?? generateId('session'));
@@ -86,9 +102,12 @@ export function ChatBox({
   useEffect(() => {
     const target = endOfMessagesRef.current;
     if (target && typeof target.scrollIntoView === 'function') {
-      target.scrollIntoView({ behavior: 'smooth', block: 'end' });
+      target.scrollIntoView({
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        block: 'end',
+      });
     }
-  }, [messages, isSending]);
+  }, [messages, isSending, requestError]);
 
   const trimmedLength = inputValue.trim().length;
   const isOverLimit = trimmedLength > MAX_CHAT_MESSAGE_LENGTH;
@@ -104,62 +123,51 @@ export function ChatBox({
     }, RESPONSE_DISPLAY_DURATION_MS);
   };
 
-  const executeSend = async () => {
+  const dispatchMessage = async (
+    payload: FailedRequestState,
+    isRetry: boolean,
+  ) => {
     // Guarda síncrona para impedir cualquier envío paralelo (RN-06).
     if (isSendingRef.current) {
       return;
     }
 
-    const trimmed = inputValue.trim();
-
-    if (trimmed.length === 0) {
-      setValidationError('Escribe un mensaje antes de enviarlo.');
-      return;
-    }
-
-    if (trimmed.length > MAX_CHAT_MESSAGE_LENGTH) {
-      setValidationError(
-        `El mensaje no puede superar los ${MAX_CHAT_MESSAGE_LENGTH} caracteres.`,
-      );
-      return;
-    }
-
     setValidationError(null);
     setRequestError(null);
+    setFailedRequest(null);
 
     if (returnToIdleTimerRef.current !== null) {
       window.clearTimeout(returnToIdleTimerRef.current);
       returnToIdleTimerRef.current = null;
     }
 
-    const clientMessageId = generateId('msg');
-    const userMessage: ChatMessage = {
-      id: clientMessageId,
-      role: 'user',
-      text: trimmed,
-      timestamp: new Date().toISOString(),
-    };
-
-    const requestPayload: ChatQueryRequest = {
-      channel,
-      slug,
-      widgetKey,
-      sessionId: sessionIdRef.current,
-      clientMessageId,
-      message: trimmed,
-      enableVoiceResponse: false,
-    };
-
     isSendingRef.current = true;
     setIsSending(true);
-    setInputValue('');
-    setMessages((previous) => [...previous, userMessage]);
+
+    if (isRetry) {
+      setMessages((previous) =>
+        previous.map((item) =>
+          item.id === payload.messageId ? { ...item, failed: false } : item,
+        ),
+      );
+    } else {
+      const userMessage: ChatMessage = {
+        id: payload.messageId,
+        role: 'user',
+        text: payload.text,
+        timestamp: new Date().toISOString(),
+        failed: false,
+      };
+      setInputValue('');
+      setMessages((previous) => [...previous, userMessage]);
+    }
+
     onAvatarStateChange?.('procesando');
 
     try {
       const response: ChatQueryResponse = onSendMessage
-        ? await onSendMessage(trimmed, requestPayload)
-        : await mockSendChatMessage(trimmed);
+        ? await onSendMessage(payload.text, payload.request)
+        : await mockSendChatMessage(payload.text);
 
       if (!isMountedRef.current) {
         return;
@@ -190,8 +198,14 @@ export function ChatBox({
       if (!isMountedRef.current) {
         return;
       }
+      setMessages((previous) =>
+        previous.map((item) =>
+          item.id === payload.messageId ? { ...item, failed: true } : item,
+        ),
+      );
+      setFailedRequest(payload);
       setRequestError(
-        'No fue posible obtener respuesta en este momento. Inténtalo de nuevo.',
+        'No fue posible obtener respuesta en este momento. Puedes reintentar el envío de tu mensaje.',
       );
       onAvatarInteraction?.('apoyo_empatico');
       onAvatarStateChange?.('espera_viva');
@@ -201,6 +215,53 @@ export function ChatBox({
         setIsSending(false);
       }
     }
+  };
+
+  const executeSend = async () => {
+    if (isSendingRef.current) {
+      return;
+    }
+
+    const trimmed = inputValue.trim();
+
+    if (trimmed.length === 0) {
+      setValidationError('Escribe un mensaje antes de enviarlo.');
+      return;
+    }
+
+    if (trimmed.length > MAX_CHAT_MESSAGE_LENGTH) {
+      setValidationError(
+        `El mensaje no puede superar los ${MAX_CHAT_MESSAGE_LENGTH} caracteres.`,
+      );
+      return;
+    }
+
+    const clientMessageId = generateId('msg');
+    const requestPayload: ChatQueryRequest = {
+      channel,
+      slug,
+      widgetKey,
+      sessionId: sessionIdRef.current,
+      clientMessageId,
+      message: trimmed,
+      enableVoiceResponse: false,
+    };
+
+    await dispatchMessage(
+      {
+        messageId: clientMessageId,
+        text: trimmed,
+        request: requestPayload,
+      },
+      false,
+    );
+  };
+
+  const handleRetry = () => {
+    if (!failedRequest || isSendingRef.current) {
+      return;
+    }
+    void dispatchMessage(failedRequest, true);
   };
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -279,12 +340,20 @@ export function ChatBox({
                 className={[
                   'max-w-[88%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed break-words sm:max-w-[80%]',
                   isUser
-                    ? 'rounded-br-md bg-blue-600 text-white'
+                    ? message.failed
+                      ? 'rounded-br-md border border-rose-300 bg-rose-600 text-white'
+                      : 'rounded-br-md bg-blue-600 text-white'
                     : 'rounded-bl-md bg-slate-100 text-slate-800',
                 ].join(' ')}
               >
                 <p className="whitespace-pre-wrap">{message.text}</p>
               </div>
+
+              {isUser && message.failed && (
+                <span className="mt-1 text-[11px] font-medium text-rose-600">
+                  No enviado
+                </span>
+              )}
 
               {!isUser && message.abstained && (
                 <div className="w-full max-w-[92%] sm:max-w-[85%]">
@@ -313,9 +382,19 @@ export function ChatBox({
       {requestError && (
         <div
           role="alert"
-          className="mx-4 mb-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700"
+          className="mx-4 mb-2 flex items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700"
         >
-          {requestError}
+          <span>{requestError}</span>
+          {failedRequest && (
+            <button
+              type="button"
+              onClick={handleRetry}
+              disabled={isSending}
+              className="shrink-0 rounded-lg border border-rose-300 bg-white px-2.5 py-1 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              Reintentar
+            </button>
+          )}
         </div>
       )}
 

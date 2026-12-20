@@ -40,6 +40,7 @@ export interface ChatMessage {
   interactionCode?: AvatarInteractionCode | null;
   contactChannels?: ContactChannels | null;
   latencyMs?: number;
+  failed?: boolean;
 }
 
 export interface ContactFallbackCardProps {
