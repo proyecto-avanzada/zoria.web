@@ -21,8 +21,8 @@ Actívala antes de crear o editar componentes, páginas, rutas, servicios API o 
    - `/admin/*` (+ `/login`, `/register`, `/verify-email`): Privado; incluye `/admin/preview` para probar el bot dentro de Zoria durante el Trial de 3 días.
    - `/z/:slug`: Página pública dedicada con el **avatar completo en pantalla** (solo activa con plan pago; si recibe `402`/`403` muestra estado adecuado).
    - `/widget/:widgetKey` + `src/embed/embed.ts`: Compilado a `/embed.js`. Primero consulta `/api/public/widget/:widgetKey/config` desde el sitio anfitrión, obtiene `widgetSessionToken` y lo entrega al `<iframe>` por `postMessage`.
-3. **Interacciones alegres, Voz y Chat secuencial:**
-   - Implementa los 3 estados base (`espera_viva`, `procesando`, `respondiendo`) + las 12 interacciones del catálogo sin hardcodear cupos (el cupo lo dicta el backend según el plan).
+3. **Avatar 3D realista, Interacciones alegres, Voz y Chat secuencial:**
+   - Renderiza un **personaje 3D realista, profesional y de cuerpo completo** (vía WebGL/Three.js/`.glb` o renders/assets 3D de estudio con fallback elegante, nunca SVG geométrico plano) e implementa los 3 estados base (`espera_viva`, `procesando`, `respondiendo`) + las 12 interacciones del catálogo sin hardcodear cupos (el cupo lo dicta el backend según el plan).
    - En `ChatBox`, bloquea mensajes vacíos o `> 1000` chars y deshabilita envío mientras `isSending === true` (1 consulta por vez); envía `clientMessageId` y muestra tarjeta de contacto cuando `abstained === true`.
 4. **Planes y BYOK:**
    - En `/admin/billing`, soporta ciclos **Mensual**, **6 meses (pago único)** y **1 año (pago único)**, más toggle **API Zoria** vs **API propia (BYOK)** (mostrando solo `aiKeyLast4`).
