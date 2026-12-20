@@ -70,8 +70,7 @@ export interface AvatarPresetTheme {
   label: string;
   secondaryColor: string;
   surfaceColor: string;
-  skinColor: string;
-  hairColor: string;
+  accentGlowColor: string;
 }
 
 export interface AvatarVisualConfig {
@@ -84,10 +83,24 @@ export interface AvatarVisualConfig {
 export interface ZoriaAvatarProps extends Omit<AvatarVisualConfig, 'mode'> {
   mode?: AvatarRenderMode;
   state?: AvatarBaseState;
+  /**
+   * Interacción transitoria del catálogo de 12 animaciones alegres.
+   * Recomendación: limpiar este valor (a `null`) en el padre al recibir `onInteractionEnd`
+   * cuando se administre una interacción puntual.
+   */
   interactionCode?: AvatarInteractionCode | null;
+  /**
+   * Clave opcional de disparo para repetir la misma `interactionCode` de forma consecutiva
+   * sin necesidad de limpiarla previamente (por ejemplo, un contador incremental o timestamp).
+   */
+  interactionKey?: string | number;
   interactive?: boolean;
   alt?: string;
   className?: string;
+  /**
+   * Se invoca al finalizar la duración de la interacción activa.
+   * Úsalo en el componente padre para restablecer `interactionCode` a `null`.
+   */
   onInteractionEnd?: (code: AvatarInteractionCode) => void;
   onInteract?: (code: AvatarInteractionCode) => void;
 }

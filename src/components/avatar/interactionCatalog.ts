@@ -1,3 +1,7 @@
+import executiveAvatarUrl from './assets/executive.webp';
+import friendlyAvatarUrl from './assets/friendly.webp';
+import minimalAvatarUrl from './assets/minimal.webp';
+import techAvatarUrl from './assets/tech.webp';
 import type {
   AvatarBaseState,
   AvatarCatalogEntry,
@@ -184,38 +188,41 @@ export const AVATAR_BASE_STATE_LIST: readonly AvatarCatalogEntry<AvatarBaseState
 export const AVATAR_INTERACTION_LIST: readonly AvatarCatalogEntry<AvatarInteractionCode>[] =
   AVATAR_INTERACTION_CODES.map((code) => AVATAR_INTERACTION_CATALOG[code]);
 
+export const AVATAR_PRESET_ASSETS: Record<AvatarPresetId, string> = {
+  executive: executiveAvatarUrl,
+  tech: techAvatarUrl,
+  friendly: friendlyAvatarUrl,
+  minimal: minimalAvatarUrl,
+};
+
 export const AVATAR_PRESET_THEMES: Record<AvatarPresetId, AvatarPresetTheme> = {
   executive: {
     id: 'executive',
     label: 'Ejecutivo',
     secondaryColor: '#0F172A',
     surfaceColor: '#EFF6FF',
-    skinColor: '#F1C7A6',
-    hairColor: '#1E293B',
+    accentGlowColor: '#3B82F6',
   },
   tech: {
     id: 'tech',
     label: 'Tecnológico',
     secondaryColor: '#0EA5E9',
-    surfaceColor: '#F0F9FF',
-    skinColor: '#F4CEB2',
-    hairColor: '#0F172A',
+    surfaceColor: '#ECFEFF',
+    accentGlowColor: '#06B6D4',
   },
   friendly: {
     id: 'friendly',
     label: 'Cercano',
     secondaryColor: '#38BDF8',
     surfaceColor: '#F0F9FF',
-    skinColor: '#F5CBA7',
-    hairColor: '#4A2C2A',
+    accentGlowColor: '#60A5FA',
   },
   minimal: {
     id: 'minimal',
     label: 'Minimalista',
     secondaryColor: '#475569',
     surfaceColor: '#F8FAFC',
-    skinColor: '#E8EEF5',
-    hairColor: '#334155',
+    accentGlowColor: '#94A3B8',
   },
 };
 

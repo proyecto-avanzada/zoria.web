@@ -1,32 +1,92 @@
-/* Animaciones CSS3 ligeras para ZoriaAvatar (3 estados base + 12 interacciones alegres) */
+/* Escenario 3D y animaciones CSS expresivas para ZoriaAvatar (3 estados base + 12 interacciones alegres) */
 
+/* Shell externo: NO aplica transform ni @keyframes para evitar conflictos con tilt o stage */
 .zoria-avatar-figure {
-  transform-origin: center bottom;
-  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    filter 260ms ease,
-    box-shadow 260ms ease;
+  transition: box-shadow 260ms ease, filter 260ms ease;
+}
+
+/* Capa intermedia dedicada exclusivamente al tilt 3D del cursor (inline style) */
+.zoria-avatar-tilt {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 
+/* Capa interna dedicada exclusivamente a los @keyframes de estado e interacción */
 .zoria-avatar-stage {
   transform-origin: center bottom;
-  transition: transform 240ms ease;
+  will-change: transform;
 }
 
-.zoria-avatar-arm-left {
-  transform-origin: 68px 136px;
+.zoria-avatar-media {
+  transform-origin: center bottom;
+  transition: filter 260ms ease;
+  backface-visibility: hidden;
 }
 
-.zoria-avatar-arm-right {
-  transform-origin: 152px 136px;
-}
-
-.zoria-avatar-head {
-  transform-origin: 110px 92px;
+.zoria-avatar-floor-ring {
+  transform-origin: center center;
 }
 
 .zoria-avatar-shadow {
   transform-origin: center center;
+}
+
+.zoria-avatar-aura {
+  transform-origin: center center;
+}
+
+.zoria-avatar-state-flash {
+  opacity: 0;
+}
+
+/* Partículas ambientales sutiles de profundidad */
+.zoria-particle {
+  position: absolute;
+  border-radius: 9999px;
+  opacity: 0.55;
+  filter: blur(0.3px);
+  animation: zoria-particle-drift 4.6s ease-in-out infinite;
+}
+
+.zoria-particle--1 {
+  top: 18%;
+  left: 16%;
+  height: 7px;
+  width: 7px;
+  animation-delay: 0s;
+}
+
+.zoria-particle--2 {
+  top: 28%;
+  right: 14%;
+  height: 5px;
+  width: 5px;
+  animation-delay: 0.9s;
+}
+
+.zoria-particle--3 {
+  top: 52%;
+  left: 11%;
+  height: 6px;
+  width: 6px;
+  animation-delay: 1.8s;
+}
+
+.zoria-particle--4 {
+  top: 44%;
+  right: 18%;
+  height: 8px;
+  width: 8px;
+  opacity: 0.78;
+  animation-delay: 0.5s;
+}
+
+.zoria-particle--5 {
+  top: 13%;
+  right: 28%;
+  height: 4px;
+  width: 4px;
+  animation-delay: 1.4s;
 }
 
 /* =========================
@@ -34,28 +94,40 @@
    ========================= */
 
 .zoria-avatar--espera-viva .zoria-avatar-stage {
-  animation: zoria-breathe 3.6s ease-in-out infinite;
+  animation: zoria-breathe-3d 3.4s ease-in-out infinite;
 }
 
 .zoria-avatar--espera-viva .zoria-avatar-shadow {
-  animation: zoria-shadow-breathe 3.6s ease-in-out infinite;
+  animation: zoria-shadow-breathe 3.4s ease-in-out infinite;
 }
 
-.zoria-avatar--procesando .zoria-avatar-head {
-  animation: zoria-think-tilt 1.4s ease-in-out infinite;
+.zoria-avatar--espera-viva .zoria-avatar-aura {
+  animation: zoria-aura-breathe 3.4s ease-in-out infinite;
 }
 
 .zoria-avatar--procesando .zoria-avatar-stage {
-  animation: zoria-think-float 1.4s ease-in-out infinite;
+  animation: zoria-think-3d 1.4s ease-in-out infinite;
+}
+
+.zoria-avatar--procesando .zoria-avatar-aura {
+  animation: zoria-aura-focus 1.4s ease-in-out infinite;
+}
+
+.zoria-avatar--procesando .zoria-particle {
+  animation-duration: 1.6s;
+  opacity: 0.85;
 }
 
 .zoria-avatar--respondiendo .zoria-avatar-stage {
-  animation: zoria-speak-bob 1.1s ease-in-out infinite;
+  animation: zoria-speak-3d 1.1s ease-in-out infinite;
 }
 
-.zoria-avatar--respondiendo .zoria-avatar-mouth {
-  animation: zoria-mouth-talk 0.45s ease-in-out infinite alternate;
-  transform-origin: 110px 103px;
+.zoria-avatar--respondiendo .zoria-avatar-aura {
+  animation: zoria-aura-speak 1.1s ease-in-out infinite;
+}
+
+.zoria-avatar--respondiendo .zoria-avatar-floor-ring {
+  animation: zoria-ring-pulse 1.1s ease-in-out infinite;
 }
 
 /* =========================
@@ -63,101 +135,185 @@
    ========================= */
 
 .zoria-avatar--saludo-entusiasta .zoria-avatar-stage {
-  animation: zoria-joy-bounce 1.4s ease-in-out 1;
+  animation: zoria-wave-greeting-3d 1.4s cubic-bezier(0.22, 1, 0.36, 1) 1;
 }
 
-.zoria-avatar--saludo-entusiasta .zoria-avatar-arm-right {
-  animation: zoria-wave-right 1.4s ease-in-out 1;
+.zoria-avatar--saludo-entusiasta .zoria-avatar-aura {
+  animation: zoria-aura-burst 1.4s ease-out 1;
+}
+
+.zoria-avatar--saludo-entusiasta .zoria-avatar-state-flash {
+  animation: zoria-flash-halo 1.4s ease-out 1;
 }
 
 .zoria-avatar--celebracion-logro .zoria-avatar-stage {
-  animation: zoria-celebrate-jump 1.7s cubic-bezier(0.22, 1, 0.36, 1) 1;
+  animation: zoria-celebrate-jump-3d 1.7s cubic-bezier(0.22, 1, 0.36, 1) 1;
 }
 
-.zoria-avatar--celebracion-logro .zoria-avatar-arm-left {
-  animation: zoria-cheer-left 1.7s ease-in-out 1;
+.zoria-avatar--celebracion-logro .zoria-avatar-shadow {
+  animation: zoria-shadow-jump 1.7s cubic-bezier(0.22, 1, 0.36, 1) 1;
 }
 
-.zoria-avatar--celebracion-logro .zoria-avatar-arm-right {
-  animation: zoria-cheer-right 1.7s ease-in-out 1;
+.zoria-avatar--celebracion-logro .zoria-avatar-aura {
+  animation: zoria-aura-burst 1.7s ease-out 1;
 }
 
-.zoria-avatar--guino-complice .zoria-avatar-head {
-  animation: zoria-wink-tilt 1.2s ease-in-out 1;
+.zoria-avatar--celebracion-logro .zoria-particle {
+  animation: zoria-particle-burst 1.7s ease-out 1;
+}
+
+.zoria-avatar--celebracion-logro .zoria-avatar-state-flash {
+  animation: zoria-flash-halo 1.7s ease-out 1;
 }
 
 .zoria-avatar--guino-complice .zoria-avatar-stage {
-  animation: zoria-soft-pop 1.2s ease-in-out 1;
+  animation: zoria-wink-tilt-3d 1.2s ease-in-out 1;
 }
 
-.zoria-avatar--asentimiento-amable .zoria-avatar-head {
-  animation: zoria-friendly-nod 1.2s ease-in-out 1;
+.zoria-avatar--guino-complice .zoria-avatar-state-flash {
+  animation: zoria-flash-halo 1.2s ease-out 1;
+}
+
+.zoria-avatar--asentimiento-amable .zoria-avatar-stage {
+  animation: zoria-friendly-nod-3d 1.2s ease-in-out 1;
+}
+
+.zoria-avatar--asentimiento-amable .zoria-avatar-aura {
+  animation: zoria-aura-speak 1.2s ease-in-out 1;
+}
+
+.zoria-avatar--asentimiento-amable .zoria-avatar-state-flash {
+  animation: zoria-flash-halo 1.2s ease-out 1;
 }
 
 .zoria-avatar--sorpresa-positiva .zoria-avatar-stage {
-  animation: zoria-positive-pop 1.3s cubic-bezier(0.34, 1.56, 0.64, 1) 1;
+  animation: zoria-positive-pop-3d 1.3s cubic-bezier(0.34, 1.56, 0.64, 1) 1;
 }
 
-.zoria-avatar--invitacion-contacto .zoria-avatar-arm-right {
-  animation: zoria-invite-gesture 1.6s ease-in-out 1;
+.zoria-avatar--sorpresa-positiva .zoria-particle {
+  animation: zoria-particle-burst 1.3s ease-out 1;
+}
+
+.zoria-avatar--sorpresa-positiva .zoria-avatar-aura {
+  animation: zoria-aura-burst 1.3s ease-out 1;
+}
+
+.zoria-avatar--sorpresa-positiva .zoria-avatar-state-flash {
+  animation: zoria-flash-halo 1.3s ease-out 1;
 }
 
 .zoria-avatar--invitacion-contacto .zoria-avatar-stage {
-  animation: zoria-lean-in 1.6s ease-in-out 1;
+  animation: zoria-invite-lean-3d 1.6s ease-in-out 1;
 }
 
-.zoria-avatar--pensativo-curioso .zoria-avatar-head {
-  animation: zoria-curious-tilt 1.5s ease-in-out 1;
+.zoria-avatar--invitacion-contacto .zoria-avatar-floor-ring {
+  animation: zoria-ring-pulse 1.6s ease-in-out 1;
+}
+
+.zoria-avatar--invitacion-contacto .zoria-avatar-state-flash {
+  animation: zoria-flash-halo 1.6s ease-out 1;
+}
+
+.zoria-avatar--pensativo-curioso .zoria-avatar-stage {
+  animation: zoria-curious-tilt-3d 1.5s ease-in-out 1;
+}
+
+.zoria-avatar--pensativo-curioso .zoria-avatar-aura {
+  animation: zoria-aura-focus 1.5s ease-in-out 1;
+}
+
+.zoria-avatar--pensativo-curioso .zoria-avatar-state-flash {
+  animation: zoria-flash-halo 1.5s ease-out 1;
 }
 
 .zoria-avatar--corazon-agradecimiento .zoria-avatar-stage {
-  animation: zoria-grateful-sway 1.5s ease-in-out 1;
+  animation: zoria-grateful-sway-3d 1.5s ease-in-out 1;
 }
 
-.zoria-avatar--corazon-agradecimiento .zoria-avatar-arm-left {
-  animation: zoria-heart-hug-left 1.5s ease-in-out 1;
+.zoria-avatar--corazon-agradecimiento .zoria-avatar-aura {
+  animation: zoria-aura-warm 1.5s ease-in-out 1;
 }
 
-.zoria-avatar--apoyo-empatico .zoria-avatar-head {
-  animation: zoria-empathy-lean 1.6s ease-in-out 1;
+.zoria-avatar--corazon-agradecimiento .zoria-avatar-state-flash {
+  animation: zoria-flash-halo 1.5s ease-out 1;
 }
 
 .zoria-avatar--apoyo-empatico .zoria-avatar-stage {
-  animation: zoria-calm-glow 1.6s ease-in-out 1;
+  animation: zoria-empathy-lean-3d 1.6s ease-in-out 1;
+}
+
+.zoria-avatar--apoyo-empatico .zoria-avatar-aura {
+  animation: zoria-aura-warm 1.6s ease-in-out 1;
+}
+
+.zoria-avatar--apoyo-empatico .zoria-avatar-state-flash {
+  animation: zoria-flash-halo 1.6s ease-out 1;
 }
 
 .zoria-avatar--presentacion-marca .zoria-avatar-stage {
-  animation: zoria-brand-present 1.6s cubic-bezier(0.22, 1, 0.36, 1) 1;
+  animation: zoria-brand-present-3d 1.6s cubic-bezier(0.22, 1, 0.36, 1) 1;
 }
 
-.zoria-avatar--presentacion-marca .zoria-avatar-arm-left {
-  animation: zoria-present-left 1.6s ease-in-out 1;
+.zoria-avatar--presentacion-marca .zoria-avatar-aura {
+  animation: zoria-aura-burst 1.6s ease-out 1;
 }
 
-.zoria-avatar--despedida-alegre .zoria-avatar-arm-right {
-  animation: zoria-farewell-wave 1.5s ease-in-out 1;
+.zoria-avatar--presentacion-marca .zoria-avatar-state-flash {
+  animation: zoria-flash-halo 1.6s ease-out 1;
 }
 
 .zoria-avatar--despedida-alegre .zoria-avatar-stage {
-  animation: zoria-joy-bounce 1.5s ease-in-out 1;
+  animation: zoria-farewell-sway-3d 1.5s ease-in-out 1;
+}
+
+.zoria-avatar--despedida-alegre .zoria-avatar-aura {
+  animation: zoria-aura-burst 1.5s ease-out 1;
+}
+
+.zoria-avatar--despedida-alegre .zoria-avatar-state-flash {
+  animation: zoria-flash-halo 1.5s ease-out 1;
 }
 
 .zoria-avatar--micro-reaccion-hover .zoria-avatar-stage {
-  animation: zoria-hover-hop 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) 1;
+  animation: zoria-hover-hop-3d 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) 1;
+}
+
+.zoria-avatar--micro-reaccion-hover .zoria-avatar-state-flash {
+  animation: zoria-flash-halo 0.65s ease-out 1;
 }
 
 /* Acentos visuales */
 
 .zoria-accent-float {
-  animation: zoria-accent-rise 1.4s ease-out both;
+  animation: zoria-accent-rise 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.zoria-accent-float-secondary {
+  animation: zoria-accent-drift-left 1.5s ease-out both;
+  animation-delay: 0.08s;
+}
+
+.zoria-accent-float-tertiary {
+  animation: zoria-accent-drift-right 1.45s ease-out both;
+  animation-delay: 0.14s;
+}
+
+.zoria-accent-sheen {
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.55) 48%,
+    transparent 74%
+  );
+  animation: zoria-sheen-sweep 1.2s ease-out both;
 }
 
 .zoria-accent-pulse {
-  animation: zoria-accent-pulse 1.4s ease-in-out infinite;
+  animation: zoria-accent-pulse 2.2s ease-in-out infinite;
 }
 
 .zoria-accent-dot {
-  animation: zoria-dot-bounce 1s ease-in-out infinite;
+  animation: zoria-dot-bounce 0.9s ease-in-out infinite;
 }
 
 .zoria-accent-dot:nth-child(2) {
@@ -170,28 +326,33 @@
 
 .zoria-accent-bar {
   transform-origin: center bottom;
-  animation: zoria-wave-bar 0.8s ease-in-out infinite alternate;
+  animation: zoria-wave-bar 0.72s ease-in-out infinite alternate;
 }
 
 .zoria-accent-bar:nth-child(2) {
-  animation-delay: 0.18s;
+  animation-delay: 0.16s;
 }
 
 .zoria-accent-bar:nth-child(3) {
-  animation-delay: 0.36s;
+  animation-delay: 0.32s;
+}
+
+.zoria-accent-bar:nth-child(4) {
+  animation-delay: 0.48s;
 }
 
 /* =========================
-   Keyframes
+   Keyframes 3D de estudio
+   (incluyen perspective(900px) directo para funcionar sin depender de preserve-3d padre)
    ========================= */
 
-@keyframes zoria-breathe {
+@keyframes zoria-breathe-3d {
   0%,
   100% {
     transform: translateY(0) scale(1);
   }
   50% {
-    transform: translateY(-4px) scale(1.015);
+    transform: translateY(-7px) scale(1.018);
   }
 }
 
@@ -199,347 +360,416 @@
   0%,
   100% {
     transform: scaleX(1);
-    opacity: 0.22;
+    opacity: 0.3;
   }
   50% {
-    transform: scaleX(0.92);
-    opacity: 0.15;
+    transform: scaleX(0.86);
+    opacity: 0.18;
   }
 }
 
-@keyframes zoria-think-tilt {
+@keyframes zoria-shadow-jump {
   0%,
   100% {
-    transform: rotate(-3deg) translateY(0);
+    transform: scaleX(1);
+    opacity: 0.32;
   }
-  50% {
-    transform: rotate(3deg) translateY(-2px);
-  }
-}
-
-@keyframes zoria-think-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-5px);
-  }
-}
-
-@keyframes zoria-speak-bob {
-  0%,
-  100% {
-    transform: translateY(0) scale(1);
-  }
-  25% {
-    transform: translateY(-3px) scale(1.01);
-  }
-  75% {
-    transform: translateY(-1px) scale(1.005);
-  }
-}
-
-@keyframes zoria-mouth-talk {
-  from {
-    transform: scaleY(0.82);
-  }
-  to {
-    transform: scaleY(1.24);
-  }
-}
-
-@keyframes zoria-joy-bounce {
-  0%,
-  100% {
-    transform: translateY(0) scale(1);
-  }
-  25% {
-    transform: translateY(-9px) scale(1.03);
-  }
-  50% {
-    transform: translateY(-2px) scale(0.99);
-  }
-  75% {
-    transform: translateY(-6px) scale(1.02);
-  }
-}
-
-@keyframes zoria-wave-right {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  15% {
-    transform: rotate(-58deg);
-  }
-  30% {
-    transform: rotate(-38deg);
-  }
-  45% {
-    transform: rotate(-64deg);
-  }
-  60% {
-    transform: rotate(-36deg);
-  }
-  80% {
-    transform: rotate(-54deg);
-  }
-}
-
-@keyframes zoria-celebrate-jump {
-  0%,
-  100% {
-    transform: translateY(0) scale(1);
-  }
-  18% {
-    transform: translateY(3px) scale(1.03, 0.96);
-  }
-  42% {
-    transform: translateY(-16px) scale(0.98, 1.04);
+  38% {
+    transform: scaleX(0.62);
+    opacity: 0.11;
   }
   62% {
-    transform: translateY(0) scale(1.03, 0.97);
+    transform: scaleX(1.06);
+    opacity: 0.34;
   }
   80% {
-    transform: translateY(-7px) scale(1.01);
+    transform: scaleX(0.76);
+    opacity: 0.17;
   }
 }
 
-@keyframes zoria-cheer-left {
+@keyframes zoria-aura-breathe {
   0%,
   100% {
-    transform: rotate(0deg);
-  }
-  35%,
-  65% {
-    transform: rotate(62deg);
-  }
-}
-
-@keyframes zoria-cheer-right {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  35%,
-  65% {
-    transform: rotate(-62deg);
-  }
-}
-
-@keyframes zoria-wink-tilt {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  40%,
-  65% {
-    transform: rotate(5deg) translateY(-2px);
-  }
-}
-
-@keyframes zoria-soft-pop {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  45% {
-    transform: scale(1.04);
-  }
-}
-
-@keyframes zoria-friendly-nod {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  25% {
-    transform: translateY(5px);
+    transform: translateX(-50%) scale(0.95);
+    opacity: 0.68;
   }
   50% {
-    transform: translateY(0);
-  }
-  75% {
-    transform: translateY(4px);
-  }
-}
-
-@keyframes zoria-positive-pop {
-  0%,
-  100% {
-    transform: translateY(0) scale(1);
-  }
-  30% {
-    transform: translateY(-10px) scale(1.06);
-  }
-  60% {
-    transform: translateY(-4px) scale(1.02);
-  }
-}
-
-@keyframes zoria-invite-gesture {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  35%,
-  70% {
-    transform: rotate(-36deg) translateX(4px);
-  }
-}
-
-@keyframes zoria-lean-in {
-  0%,
-  100% {
-    transform: scale(1) translateY(0);
-  }
-  40%,
-  70% {
-    transform: scale(1.03) translateY(-3px);
-  }
-}
-
-@keyframes zoria-curious-tilt {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  35%,
-  70% {
-    transform: rotate(-8deg) translateY(-2px);
-  }
-}
-
-@keyframes zoria-grateful-sway {
-  0%,
-  100% {
-    transform: rotate(0deg) translateY(0);
-  }
-  30% {
-    transform: rotate(-2.5deg) translateY(-4px);
-  }
-  65% {
-    transform: rotate(2.5deg) translateY(-4px);
-  }
-}
-
-@keyframes zoria-heart-hug-left {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  35%,
-  70% {
-    transform: rotate(-28deg);
-  }
-}
-
-@keyframes zoria-empathy-lean {
-  0%,
-  100% {
-    transform: rotate(0deg) translateY(0);
-  }
-  45%,
-  75% {
-    transform: rotate(4deg) translateY(3px);
-  }
-}
-
-@keyframes zoria-calm-glow {
-  0%,
-  100% {
-    transform: scale(1);
+    transform: translateX(-50%) scale(1.1);
     opacity: 1;
   }
+}
+
+@keyframes zoria-aura-focus {
+  0%,
+  100% {
+    transform: translateX(-50%) scale(0.92);
+    opacity: 0.58;
+  }
   50% {
-    transform: scale(1.025);
-    opacity: 0.96;
+    transform: translateX(-50%) scale(1.18);
+    opacity: 1;
   }
 }
 
-@keyframes zoria-brand-present {
+@keyframes zoria-aura-speak {
   0%,
   100% {
-    transform: scale(1) translateY(0);
+    transform: translateX(-50%) scale(0.96);
+    opacity: 0.72;
   }
-  35%,
-  70% {
-    transform: scale(1.04) translateY(-5px);
+  50% {
+    transform: translateX(-50%) scale(1.14);
+    opacity: 1;
   }
 }
 
-@keyframes zoria-present-left {
-  0%,
-  100% {
-    transform: rotate(0deg);
+@keyframes zoria-aura-burst {
+  0% {
+    transform: translateX(-50%) scale(0.9);
+    opacity: 0.65;
   }
-  35%,
-  70% {
-    transform: rotate(42deg);
+  42% {
+    transform: translateX(-50%) scale(1.32);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-50%) scale(1);
+    opacity: 0.72;
   }
 }
 
-@keyframes zoria-farewell-wave {
+@keyframes zoria-aura-warm {
   0%,
   100% {
-    transform: rotate(0deg);
+    transform: translateX(-50%) scale(0.96);
+    opacity: 0.76;
+  }
+  50% {
+    transform: translateX(-50%) scale(1.22);
+    opacity: 1;
+  }
+}
+
+@keyframes zoria-flash-halo {
+  0% {
+    opacity: 0;
+  }
+  28% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes zoria-ring-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.68;
+  }
+  50% {
+    transform: scale(1.14);
+    opacity: 1;
+  }
+}
+
+@keyframes zoria-particle-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.38;
+  }
+  50% {
+    transform: translate3d(4px, -14px, 0) scale(1.3);
+    opacity: 0.85;
+  }
+}
+
+@keyframes zoria-particle-burst {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.6;
+  }
+  45% {
+    transform: translate3d(0, -24px, 0) scale(1.9);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, -34px, 0) scale(0.7);
+    opacity: 0.2;
+  }
+}
+
+@keyframes zoria-think-3d {
+  0%,
+  100% {
+    transform: perspective(900px) translateY(0) rotateY(-12deg) rotateZ(-3deg);
+  }
+  50% {
+    transform: perspective(900px) translateY(-6px) rotateY(12deg) rotateZ(3deg);
+  }
+}
+
+@keyframes zoria-speak-3d {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  30% {
+    transform: translateY(-9px) scale(1.032);
+  }
+  65% {
+    transform: translateY(-3px) scale(1.015);
+  }
+}
+
+@keyframes zoria-wave-greeting-3d {
+  0%,
+  100% {
+    transform: perspective(900px) translateY(0) rotateZ(0deg) rotateY(0deg)
+      scale(1);
   }
   20% {
-    transform: rotate(-52deg);
+    transform: perspective(900px) translateY(-16px) rotateZ(-5deg)
+      rotateY(-12deg) scale(1.055);
   }
-  40% {
-    transform: rotate(-28deg);
+  46% {
+    transform: perspective(900px) translateY(-6px) rotateZ(5deg) rotateY(12deg)
+      scale(1.045);
   }
-  60% {
-    transform: rotate(-52deg);
-  }
-  80% {
-    transform: rotate(-28deg);
+  72% {
+    transform: perspective(900px) translateY(-12px) rotateZ(-3.5deg)
+      rotateY(-8deg) scale(1.035);
   }
 }
 
-@keyframes zoria-hover-hop {
+@keyframes zoria-celebrate-jump-3d {
+  0%,
+  100% {
+    transform: perspective(900px) translateY(0) scale(1, 1);
+  }
+  16% {
+    transform: perspective(900px) translateY(6px) scale(1.05, 0.94);
+  }
+  38% {
+    transform: perspective(900px) translateY(-24px) rotateY(10deg)
+      scale(0.98, 1.07);
+  }
+  60% {
+    transform: perspective(900px) translateY(2px) scale(1.04, 0.96);
+  }
+  78% {
+    transform: perspective(900px) translateY(-13px) rotateY(-8deg)
+      scale(1.03, 1.03);
+  }
+}
+
+@keyframes zoria-wink-tilt-3d {
+  0%,
+  100% {
+    transform: perspective(900px) translateY(0) rotateZ(0deg) rotateY(0deg)
+      scale(1);
+  }
+  38%,
+  64% {
+    transform: perspective(900px) translateY(-8px) rotateZ(5.2deg)
+      rotateY(16deg) scale(1.06);
+  }
+}
+
+@keyframes zoria-friendly-nod-3d {
+  0%,
+  100% {
+    transform: perspective(900px) translateY(0) rotateX(0deg) scale(1);
+  }
+  25% {
+    transform: perspective(900px) translateY(10px) rotateX(-13deg) scale(1.025);
+  }
+  50% {
+    transform: perspective(900px) translateY(-5px) rotateX(6deg) scale(1.01);
+  }
+  75% {
+    transform: perspective(900px) translateY(8px) rotateX(-11deg) scale(1.02);
+  }
+}
+
+@keyframes zoria-positive-pop-3d {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  30% {
+    transform: translateY(-20px) scale(1.085);
+  }
+  62% {
+    transform: translateY(-7px) scale(1.035);
+  }
+}
+
+@keyframes zoria-invite-lean-3d {
+  0%,
+  100% {
+    transform: perspective(900px) translateY(0) scale(1) rotateZ(0deg);
+  }
+  38%,
+  72% {
+    transform: perspective(900px) translateY(-10px) scale(1.085) rotateZ(-2deg);
+  }
+}
+
+@keyframes zoria-curious-tilt-3d {
+  0%,
+  100% {
+    transform: perspective(900px) translateY(0) rotateZ(0deg) rotateY(0deg);
+  }
+  36%,
+  70% {
+    transform: perspective(900px) translateY(-6px) rotateZ(-6.5deg)
+      rotateY(-16deg) scale(1.02);
+  }
+}
+
+@keyframes zoria-grateful-sway-3d {
+  0%,
+  100% {
+    transform: translateY(0) rotateZ(0deg) scale(1);
+  }
+  30% {
+    transform: translateY(-10px) rotateZ(-4.5deg) scale(1.045);
+  }
+  66% {
+    transform: translateY(-10px) rotateZ(4.5deg) scale(1.045);
+  }
+}
+
+@keyframes zoria-empathy-lean-3d {
+  0%,
+  100% {
+    transform: translateY(0) rotateZ(0deg) scale(1);
+  }
+  40%,
+  74% {
+    transform: translateY(5px) rotateZ(3.5deg) scale(1.06);
+  }
+}
+
+@keyframes zoria-brand-present-3d {
+  0%,
+  100% {
+    transform: perspective(900px) translateY(0) rotateY(0deg) scale(1);
+  }
+  35% {
+    transform: perspective(900px) translateY(-12px) rotateY(-15deg) scale(1.075);
+  }
+  70% {
+    transform: perspective(900px) translateY(-8px) rotateY(15deg) scale(1.055);
+  }
+}
+
+@keyframes zoria-farewell-sway-3d {
+  0%,
+  100% {
+    transform: translateY(0) rotateZ(0deg) scale(1);
+  }
+  20% {
+    transform: translateY(-13px) rotateZ(-5.2deg) scale(1.04);
+  }
+  46% {
+    transform: translateY(-5px) rotateZ(5.2deg) scale(1.03);
+  }
+  72% {
+    transform: translateY(-11px) rotateZ(-3.8deg) scale(1.025);
+  }
+}
+
+@keyframes zoria-hover-hop-3d {
   0%,
   100% {
     transform: translateY(0) scale(1);
   }
   40% {
-    transform: translateY(-7px) scale(1.045);
+    transform: translateY(-14px) scale(1.065);
   }
-  70% {
-    transform: translateY(-1px) scale(1.015);
+  72% {
+    transform: translateY(-4px) scale(1.02);
   }
 }
 
 @keyframes zoria-accent-rise {
   0% {
     opacity: 0;
-    transform: translateY(8px) scale(0.8);
+    transform: translateY(14px) scale(0.72);
   }
-  25% {
+  22% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0) scale(1.04);
   }
   80% {
     opacity: 1;
-    transform: translateY(-6px) scale(1.04);
+    transform: translateY(-8px) scale(1.02);
   }
   100% {
     opacity: 0;
-    transform: translateY(-12px) scale(0.92);
+    transform: translateY(-16px) scale(0.9);
+  }
+}
+
+@keyframes zoria-accent-drift-left {
+  0% {
+    opacity: 0;
+    transform: translate(8px, 18px) scale(0.6);
+  }
+  28% {
+    opacity: 1;
+    transform: translate(-4px, -4px) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-12px, -28px) scale(0.85);
+  }
+}
+
+@keyframes zoria-accent-drift-right {
+  0% {
+    opacity: 0;
+    transform: translate(-6px, 16px) scale(0.65);
+  }
+  28% {
+    opacity: 1;
+    transform: translate(6px, -4px) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(12px, -26px) scale(0.85);
+  }
+}
+
+@keyframes zoria-sheen-sweep {
+  0% {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(100%);
   }
 }
 
 @keyframes zoria-accent-pulse {
   0%,
   100% {
-    transform: scale(1);
-    opacity: 0.45;
+    opacity: 0.16;
   }
   50% {
-    transform: scale(1.05);
-    opacity: 0.75;
+    opacity: 0.42;
   }
 }
 
@@ -564,20 +794,73 @@
   }
 }
 
-/* Accesibilidad: respetar preferencia de movimiento reducido */
+/* Feedback suave sin movimiento para prefers-reduced-motion: reduce */
+@keyframes zoria-reduced-fade {
+  0% {
+    opacity: 0.72;
+  }
+  12%,
+  84% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes zoria-reduced-opacity-pulse {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Accesibilidad inteligente: sin movimiento físico ni rotación, pero SÍ feedback suave de opacidad/brillo y acentos */
 @media (prefers-reduced-motion: reduce) {
-  .zoria-avatar-figure,
+  .zoria-avatar-tilt,
   .zoria-avatar-stage,
-  .zoria-avatar-head,
-  .zoria-avatar-arm-left,
-  .zoria-avatar-arm-right,
+  .zoria-avatar-media,
+  .zoria-avatar-floor-ring,
   .zoria-avatar-shadow,
-  .zoria-avatar-mouth,
-  .zoria-accent-float,
-  .zoria-accent-pulse,
-  .zoria-accent-dot,
-  .zoria-accent-bar {
+  .zoria-particle,
+  .zoria-accent-sheen {
     animation: none !important;
     transition: none !important;
+    transform: none !important;
+  }
+
+  .zoria-accent-sheen {
+    opacity: 0 !important;
+  }
+
+  .zoria-avatar-aura {
+    animation: zoria-reduced-opacity-pulse 1.8s ease-in-out infinite !important;
+    transform: translateX(-50%) !important;
+  }
+
+  .zoria-avatar-state-flash {
+    animation: zoria-reduced-fade 1.4s ease-in-out 1 !important;
+    transform: none !important;
+  }
+
+  .zoria-accent-float,
+  .zoria-accent-float-secondary,
+  .zoria-accent-float-tertiary {
+    animation: zoria-reduced-fade 1.4s ease-in-out both !important;
+    transform: none !important;
+  }
+
+  .zoria-accent-pulse {
+    animation: zoria-reduced-opacity-pulse 2.2s ease-in-out infinite !important;
+    transform: none !important;
+  }
+
+  .zoria-accent-dot,
+  .zoria-accent-bar {
+    animation: zoria-reduced-opacity-pulse 1.1s ease-in-out infinite !important;
+    transform: none !important;
   }
 }
