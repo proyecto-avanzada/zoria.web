@@ -2,6 +2,7 @@ import executiveAvatarUrl from './assets/executive.webp';
 import friendlyAvatarUrl from './assets/friendly.webp';
 import minimalAvatarUrl from './assets/minimal.webp';
 import techAvatarUrl from './assets/tech.webp';
+import defaultAvatarGlbUrl from './assets/zoria-avatar.glb?url';
 import type {
   AvatarBaseState,
   AvatarCatalogEntry,
@@ -187,6 +188,18 @@ export const AVATAR_BASE_STATE_LIST: readonly AvatarCatalogEntry<AvatarBaseState
 
 export const AVATAR_INTERACTION_LIST: readonly AvatarCatalogEntry<AvatarInteractionCode>[] =
   AVATAR_INTERACTION_CODES.map((code) => AVATAR_INTERACTION_CATALOG[code]);
+
+/**
+ * Mapa tipado de modelos 3D (.glb) por preset.
+ * Para asignar futuras mascotas 3D (por ejemplo, Riwi, Lú o Milo),
+ * solo hay que actualizar la URL correspondiente aquí sin tocar `ZoriaAvatarCanvas.tsx`.
+ */
+export const AVATAR_MODEL_ASSETS: Record<AvatarPresetId, string> = {
+  executive: defaultAvatarGlbUrl,
+  tech: defaultAvatarGlbUrl,
+  friendly: defaultAvatarGlbUrl,
+  minimal: defaultAvatarGlbUrl,
+};
 
 export const AVATAR_PRESET_ASSETS: Record<AvatarPresetId, string> = {
   executive: executiveAvatarUrl,

@@ -3,12 +3,14 @@ import './avatarAnimations.css';
 import {
   AVATAR_BASE_STATES,
   AVATAR_INTERACTION_CATALOG,
+  AVATAR_MODEL_ASSETS,
   AVATAR_PRESET_ASSETS,
   AVATAR_PRESET_THEMES,
   DEFAULT_AVATAR_PRESET,
   DEFAULT_AVATAR_PRIMARY_COLOR,
   getAvatarStateEntry,
 } from './interactionCatalog';
+import { ZoriaAvatarCanvas } from './ZoriaAvatarCanvas';
 import type {
   AvatarAccent,
   AvatarInteractionCode,
@@ -126,6 +128,7 @@ function prefersReducedMotion(): boolean {
 interface AccentOverlayProps {
   accent: AvatarAccent;
   primaryColor: string;
+  cornerOnly?: boolean;
 }
 
 function SparkleIcon({ className }: { className: string }) {
@@ -136,7 +139,11 @@ function SparkleIcon({ className }: { className: string }) {
   );
 }
 
-function AccentOverlay({ accent, primaryColor }: AccentOverlayProps) {
+function AccentOverlay({
+  accent,
+  primaryColor,
+  cornerOnly = false,
+}: AccentOverlayProps) {
   if (accent === 'none') {
     return null;
   }
@@ -212,12 +219,24 @@ function AccentOverlay({ accent, primaryColor }: AccentOverlayProps) {
             <path d="M12 21s-7.2-4.6-9.5-8.9C.7 8.7 2.5 5 6.3 5c2.2 0 3.7 1.2 4.7 2.6C12 6.2 13.5 5 15.7 5c3.8 0 5.6 3.7 3.8 7.1C19.2 16.4 12 21 12 21Z" />
           </svg>
         </span>
-        <span className="zoria-accent-float-secondary absolute top-14 left-5 text-rose-400">
-          <svg className="h-6 w-6 fill-current drop-shadow" viewBox="0 0 24 24">
+        <span
+          className={
+            cornerOnly
+              ? 'zoria-accent-float-secondary absolute top-4 left-4 text-rose-400'
+              : 'zoria-accent-float-secondary absolute top-14 left-5 text-rose-400'
+          }
+        >
+          <svg className="h-5 w-5 fill-current drop-shadow" viewBox="0 0 24 24">
             <path d="M12 21s-7.2-4.6-9.5-8.9C.7 8.7 2.5 5 6.3 5c2.2 0 3.7 1.2 4.7 2.6C12 6.2 13.5 5 15.7 5c3.8 0 5.6 3.7 3.8 7.1C19.2 16.4 12 21 12 21Z" />
           </svg>
         </span>
-        <span className="zoria-accent-float-tertiary absolute top-20 right-7 text-pink-400">
+        <span
+          className={
+            cornerOnly
+              ? 'zoria-accent-float-tertiary absolute top-16 right-4 text-pink-400'
+              : 'zoria-accent-float-tertiary absolute top-20 right-7 text-pink-400'
+          }
+        >
           <svg className="h-4 w-4 fill-current drop-shadow" viewBox="0 0 24 24">
             <path d="M12 21s-7.2-4.6-9.5-8.9C.7 8.7 2.5 5 6.3 5c2.2 0 3.7 1.2 4.7 2.6C12 6.2 13.5 5 15.7 5c3.8 0 5.6 3.7 3.8 7.1C19.2 16.4 12 21 12 21Z" />
           </svg>
@@ -235,15 +254,33 @@ function AccentOverlay({ accent, primaryColor }: AccentOverlayProps) {
         <span className="zoria-accent-float absolute top-4 right-4 flex h-11 w-11 items-center justify-center rounded-full bg-white/95 text-amber-500 shadow-lg ring-1 ring-amber-200 backdrop-blur-sm">
           <SparkleIcon className="h-6 w-6" />
         </span>
-        <span className="zoria-accent-float-secondary absolute top-6 left-5 text-emerald-500">
-          <SparkleIcon className="h-6 w-6 drop-shadow" />
-        </span>
-        <span className="zoria-accent-float-tertiary absolute top-20 left-8 h-3 w-3 rounded-full bg-amber-400 shadow" />
         <span
-          className="zoria-accent-float-secondary absolute top-24 right-7 h-3 w-3 rounded-sm shadow"
+          className={
+            cornerOnly
+              ? 'zoria-accent-float-secondary absolute top-4 left-4 text-emerald-500'
+              : 'zoria-accent-float-secondary absolute top-6 left-5 text-emerald-500'
+          }
+        >
+          <SparkleIcon className="h-5 w-5 drop-shadow" />
+        </span>
+        <span
+          className={
+            cornerOnly
+              ? 'zoria-accent-float-tertiary absolute top-14 left-4 h-2.5 w-2.5 rounded-full bg-amber-400 shadow'
+              : 'zoria-accent-float-tertiary absolute top-20 left-8 h-3 w-3 rounded-full bg-amber-400 shadow'
+          }
+        />
+        <span
+          className={
+            cornerOnly
+              ? 'zoria-accent-float-secondary absolute top-16 right-4 h-2.5 w-2.5 rounded-sm shadow'
+              : 'zoria-accent-float-secondary absolute top-24 right-7 h-3 w-3 rounded-sm shadow'
+          }
           style={{ backgroundColor: primaryColor }}
         />
-        <span className="zoria-accent-float-tertiary absolute top-14 right-16 h-2.5 w-2.5 rounded-full bg-rose-400 shadow" />
+        {!cornerOnly && (
+          <span className="zoria-accent-float-tertiary absolute top-14 right-16 h-2.5 w-2.5 rounded-full bg-rose-400 shadow" />
+        )}
       </span>
     );
   }
@@ -263,13 +300,21 @@ function AccentOverlay({ accent, primaryColor }: AccentOverlayProps) {
         {(accent === 'stars' || accent === 'bye_sparkle') && (
           <>
             <span
-              className="zoria-accent-float-secondary absolute top-10 left-5 drop-shadow"
+              className={
+                cornerOnly
+                  ? 'zoria-accent-float-secondary absolute top-4 left-4 drop-shadow'
+                  : 'zoria-accent-float-secondary absolute top-10 left-5 drop-shadow'
+              }
               style={{ color: accent === 'stars' ? '#F59E0B' : primaryColor }}
             >
               <SparkleIcon className="h-5 w-5" />
             </span>
             <span
-              className="zoria-accent-float-tertiary absolute top-20 right-9 drop-shadow"
+              className={
+                cornerOnly
+                  ? 'zoria-accent-float-tertiary absolute top-16 right-4 drop-shadow'
+                  : 'zoria-accent-float-tertiary absolute top-20 right-9 drop-shadow'
+              }
               style={{ color: accent === 'stars' ? primaryColor : '#38BDF8' }}
             >
               <SparkleIcon className="h-4 w-4" />
@@ -349,7 +394,7 @@ function AccentOverlay({ accent, primaryColor }: AccentOverlayProps) {
         >
           <SparkleIcon className="h-5 w-5" />
         </span>
-        <span className="zoria-accent-sheen absolute inset-0" />
+        {!cornerOnly && <span className="zoria-accent-sheen absolute inset-0" />}
       </span>
     );
   }
@@ -398,7 +443,11 @@ function AccentOverlay({ accent, primaryColor }: AccentOverlayProps) {
           <span>¡Hola!</span>
         </span>
         <span
-          className="zoria-accent-float-secondary absolute top-14 left-5 drop-shadow"
+          className={
+            cornerOnly
+              ? 'zoria-accent-float-secondary absolute top-4 left-4 drop-shadow'
+              : 'zoria-accent-float-secondary absolute top-14 left-5 drop-shadow'
+          }
           style={{ color: primaryColor }}
         >
           <SparkleIcon className="h-5 w-5" />
@@ -481,6 +530,7 @@ export function ZoriaAvatar({
   const primaryRgb = useMemo(() => hexToRgb(safeColor), [safeColor]);
   const safeAssetUrl = useMemo(() => sanitizeAvatarAssetUrl(assetUrl), [assetUrl]);
   const theme = AVATAR_PRESET_THEMES[presetId];
+  const presetModelUrl = AVATAR_MODEL_ASSETS[presetId];
   const presetImageSrc = AVATAR_PRESET_ASSETS[presetId];
 
   const externalTriggerSignature = interactionCode
@@ -490,6 +540,10 @@ export function ZoriaAvatar({
   const [clickIndex, setClickIndex] = useState(0);
   const [imageFailed, setImageFailed] = useState(false);
   const [prevAssetUrl, setPrevAssetUrl] = useState<string | null>(safeAssetUrl);
+  const [model3dFailed, setModel3dFailed] = useState(false);
+  const [model3dReady, setModel3dReady] = useState(false);
+  const [prevModelUrl, setPrevModelUrl] = useState<string>(presetModelUrl);
+  const [prevResolvedMode, setPrevResolvedMode] = useState<'preset' | 'image'>('preset');
   const [presetImageFailed, setPresetImageFailed] = useState(false);
   const [prevPresetId, setPrevPresetId] = useState<AvatarPresetId>(presetId);
   const [endedExternalSignature, setEndedExternalSignature] = useState<
@@ -505,6 +559,13 @@ export function ZoriaAvatar({
   if (safeAssetUrl !== prevAssetUrl) {
     setPrevAssetUrl(safeAssetUrl);
     setImageFailed(false);
+  }
+
+  // Reiniciar estado de carga 3D cuando cambia el modelo `.glb` del preset.
+  if (presetModelUrl !== prevModelUrl) {
+    setPrevModelUrl(presetModelUrl);
+    setModel3dFailed(false);
+    setModel3dReady(false);
   }
 
   // Reiniciar estado de fallback del preset si cambia el personaje seleccionado.
@@ -528,6 +589,16 @@ export function ZoriaAvatar({
       ? 'image'
       : 'preset';
 
+  // Reiniciar indicador de carga 3D al salir de modo preset para que el remonte muestre el spinner limpio.
+  if (resolvedMode !== prevResolvedMode) {
+    setPrevResolvedMode(resolvedMode);
+    if (resolvedMode === 'image') {
+      setModel3dReady(false);
+    }
+  }
+
+  const useWebGL3d = resolvedMode === 'preset' && !model3dFailed;
+
   const activeExternalCode =
     interactionCode && externalTriggerSignature !== endedExternalSignature
       ? interactionCode
@@ -538,13 +609,29 @@ export function ZoriaAvatar({
 
   const activeCode: AvatarStateCode = activeInteraction ?? state;
   const activeEntry = getAvatarStateEntry(activeCode);
-  const animationKey = localInteraction
+  const activeInteractionToken = localInteraction
     ? `local-${localInteraction.code}-${localInteraction.token}`
     : activeExternalCode && externalTriggerSignature
       ? `ext-${externalTriggerSignature}`
-      : `base-${state}`;
+      : null;
+  const animationKey = activeInteractionToken ?? `base-${state}`;
+
+  const localInteractionRef = useRef<TransientState | null>(localInteraction);
+  const externalSignatureRef = useRef<string | null>(externalTriggerSignature);
+  useEffect(() => {
+    localInteractionRef.current = localInteraction;
+  }, [localInteraction]);
+  useEffect(() => {
+    externalSignatureRef.current = externalTriggerSignature;
+  }, [externalTriggerSignature]);
 
   useEffect(() => {
+    // En modo WebGL 3D, `ZoriaAvatarCanvas` gestiona el ciclo real del clip (.glb)
+    // mediante el evento `finished` del `AnimationMixer` y su timer de respaldo.
+    if (useWebGL3d) {
+      return undefined;
+    }
+
     if (localInteraction) {
       const duration =
         AVATAR_INTERACTION_CATALOG[localInteraction.code].durationMs;
@@ -575,7 +662,25 @@ export function ZoriaAvatar({
     }
 
     return undefined;
-  }, [activeExternalCode, externalTriggerSignature, localInteraction]);
+  }, [activeExternalCode, externalTriggerSignature, localInteraction, useWebGL3d]);
+
+  const handleCanvasInteractionEnd = (finishedCode: AvatarInteractionCode) => {
+    if (localInteractionRef.current) {
+      setLocalInteraction(null);
+    } else if (externalSignatureRef.current) {
+      setEndedExternalSignature(externalSignatureRef.current);
+    }
+    onInteractionEndRef.current?.(finishedCode);
+  };
+
+  const handleCanvasReady = () => {
+    setModel3dReady(true);
+  };
+
+  const handleCanvasError = () => {
+    setModel3dFailed(true);
+    setModel3dReady(false);
+  };
 
   const triggerInteractiveAnimation = (code: AvatarInteractionCode) => {
     setLocalInteraction((current) => ({
@@ -598,8 +703,8 @@ export function ZoriaAvatar({
     }
   };
 
-  const handleMouseEnter = () => {
-    if (!interactive) {
+  const handlePointerEnter = (event: React.PointerEvent<HTMLElement>) => {
+    if (!interactive || event.pointerType === 'touch') {
       return;
     }
     if (localInteraction && localInteraction.code !== 'micro_reaccion_hover') {
@@ -613,8 +718,7 @@ export function ZoriaAvatar({
       return;
     }
     const figureNode = figureRef.current;
-    const tiltNode = tiltRef.current;
-    if (!figureNode || !tiltNode) {
+    if (!figureNode) {
       return;
     }
     const rect = figureNode.getBoundingClientRect();
@@ -630,15 +734,24 @@ export function ZoriaAvatar({
       Math.min(1, ((event.clientY - rect.top) / rect.height) * 2 - 1),
     );
 
-    const tiltX = (-ny * MAX_TILT_DEGREES).toFixed(2);
-    const tiltY = (nx * MAX_TILT_DEGREES).toFixed(2);
     const glowX = `${(50 + nx * 24).toFixed(1)}%`;
     const glowY = `${(32 + ny * 18).toFixed(1)}%`;
+    figureNode.style.setProperty('--zoria-glow-x', glowX);
+    figureNode.style.setProperty('--zoria-glow-y', glowY);
+
+    if (useWebGL3d) {
+      return;
+    }
+
+    const tiltNode = tiltRef.current;
+    if (!tiltNode) {
+      return;
+    }
+    const tiltX = (-ny * MAX_TILT_DEGREES).toFixed(2);
+    const tiltY = (nx * MAX_TILT_DEGREES).toFixed(2);
 
     // El tilt 3D vive exclusivamente en `.zoria-avatar-tilt` para jamás pisar los @keyframes de `.zoria-avatar-stage`.
     tiltNode.style.transform = `perspective(960px) rotateX(${tiltX}deg) rotateY(${tiltY}deg)`;
-    figureNode.style.setProperty('--zoria-glow-x', glowX);
-    figureNode.style.setProperty('--zoria-glow-y', glowY);
   };
 
   const handleMouseLeave = () => {
@@ -684,6 +797,7 @@ export function ZoriaAvatar({
       className={[
         'zoria-avatar-figure relative mx-auto flex aspect-[3/4] w-full max-w-[260px] flex-col items-center justify-end overflow-hidden rounded-[32px] p-2 select-none sm:max-w-[300px] lg:max-w-[330px]',
         activeEntry.animationClass,
+        useWebGL3d ? 'zoria-avatar--webgl-3d' : '',
         interactive
           ? 'cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2'
           : '',
@@ -704,9 +818,11 @@ export function ZoriaAvatar({
       data-render-engine={
         resolvedMode === 'image'
           ? 'custom-image'
-          : presetImageFailed
-            ? 'studio-fallback'
-            : 'studio-3d-render'
+          : useWebGL3d
+            ? 'webgl-3d'
+            : presetImageFailed
+              ? 'studio-fallback'
+              : 'studio-3d-render'
       }
       role={interactive ? 'button' : 'img'}
       tabIndex={interactive ? 0 : undefined}
@@ -715,7 +831,7 @@ export function ZoriaAvatar({
           ? `${alt}. Estado actual: ${activeEntry.label}. Activa para interactuar.`
           : `${alt}. Estado actual: ${activeEntry.label}.`
       }
-      onMouseEnter={interactive ? handleMouseEnter : undefined}
+      onPointerEnter={interactive ? handlePointerEnter : undefined}
       onMouseMove={interactive ? handleMouseMove : undefined}
       onMouseLeave={interactive ? handleMouseLeave : undefined}
       onClick={interactive ? handleClick : undefined}
@@ -791,17 +907,22 @@ export function ZoriaAvatar({
         key={`accent-${animationKey}`}
         accent={activeEntry.accent}
         primaryColor={safeColor}
+        cornerOnly={useWebGL3d}
       />
 
-      {/* Wrapper dedicado exclusivamente al tilt 3D del cursor (sin @keyframes) */}
+      {/* Wrapper dedicado exclusivamente al tilt 3D del cursor (sin @keyframes en modo 2D) */}
       <div
         ref={tiltRef}
         className="zoria-avatar-tilt relative z-10 flex h-full w-full items-end justify-center"
       >
-        {/* Escenario interno dedicado exclusivamente a los @keyframes de estado e interacción */}
+        {/* Escenario interno dedicado a los @keyframes 2D o al lienzo WebGL 3D */}
         <div
-          key={animationKey}
-          className="zoria-avatar-stage flex h-full w-full items-end justify-center pt-[6%] pb-[7.5%]"
+          key={useWebGL3d ? 'webgl-stage' : animationKey}
+          className={
+            useWebGL3d
+              ? 'zoria-avatar-stage relative flex h-full w-full items-center justify-center'
+              : 'zoria-avatar-stage flex h-full w-full items-end justify-center pt-[6%] pb-[7.5%]'
+          }
         >
           {resolvedMode === 'image' && safeAssetUrl ? (
             <img
@@ -815,6 +936,35 @@ export function ZoriaAvatar({
               }}
               onError={() => setImageFailed(true)}
             />
+          ) : useWebGL3d ? (
+            <>
+              <ZoriaAvatarCanvas
+                modelUrl={presetModelUrl}
+                presetId={presetId}
+                primaryColor={safeColor}
+                baseState={state}
+                interactionCode={activeInteraction}
+                interactionToken={activeInteractionToken}
+                interactive={interactive}
+                onInteractionEnd={handleCanvasInteractionEnd}
+                onLoadReady={handleCanvasReady}
+                onLoadError={handleCanvasError}
+              />
+              {!model3dReady && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 flex items-center justify-center"
+                >
+                  <span className="inline-flex items-center gap-2 rounded-full bg-white/85 px-3 py-1.5 text-xs font-medium text-slate-600 shadow-sm ring-1 ring-slate-200/80 backdrop-blur-sm">
+                    <span
+                      className="h-2 w-2 animate-pulse rounded-full"
+                      style={{ backgroundColor: safeColor }}
+                    />
+                    Cargando modelo 3D...
+                  </span>
+                </div>
+              )}
+            </>
           ) : presetImageFailed ? (
             <div className="flex h-full w-full items-center justify-center">
               <PresetFallbackBadge

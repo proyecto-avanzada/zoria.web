@@ -818,6 +818,17 @@
   }
 }
 
+.zoria-avatar--webgl-3d .zoria-avatar-tilt,
+.zoria-avatar--webgl-3d .zoria-avatar-stage {
+  animation: none !important;
+  transform: none !important;
+  will-change: auto;
+}
+
+.zoria-avatar--webgl-3d .zoria-avatar-floor {
+  display: none;
+}
+
 /* Accesibilidad inteligente: sin movimiento físico ni rotación, pero SÍ feedback suave de opacidad/brillo y acentos */
 @media (prefers-reduced-motion: reduce) {
   .zoria-avatar-tilt,
